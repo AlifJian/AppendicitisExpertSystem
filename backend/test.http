@@ -1,0 +1,13 @@
+###
+GET http://localhost:3000
+###
+GET http://localhost:3000/api/questions
+###
+GET http://localhost:3000/api/rules
+###
+POST http://localhost:3000/api/diagnose
+Content-Type: application/json
+
+{
+    "facts" : {}
+}
