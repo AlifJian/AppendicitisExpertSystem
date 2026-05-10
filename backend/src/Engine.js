@@ -93,7 +93,7 @@ const RULES = [
     id: "R12",
     group: "Nausea",
     description: "Perut tidak nyaman + tidak sering ingin muntah + tidak muntah → Nausea = tidak",
-    cf_pakar: 0.5,
+    cf_pakar: 0.8,
     conditions: [
       { fact: "perut_terasa_tidak_nyaman", op: "eq", value: "iya" },
       { fact: "sering_berkeinginan_untuk_muntah", op: "eq", value: "tidak" },
@@ -105,7 +105,7 @@ const RULES = [
     id: "R13",
     group: "Nausea",
     description: "Perut nyaman + tidak sering ingin muntah → Nausea = tidak",
-    cf_pakar: 0.8,
+    cf_pakar: 0.5,
     conditions: [
       { fact: "perut_terasa_tidak_nyaman", op: "eq", value: "tidak" },
       { fact: "sering_berkeinginan_untuk_muntah", op: "eq", value: "tidak" },
