@@ -6,6 +6,9 @@ import {
   Stethoscope,
   ArrowRight,
   Activity,
+  ShieldCheck,
+  Sparkles,
+  AlertTriangle,
 } from "lucide-react";
 
 export default function App() {
@@ -119,25 +122,38 @@ export default function App() {
   const progressPercent =
     Math.round((answeredCount / questions.length) * 100) || 0;
 
-  // LOADING
+  // LOADING SCREEN
   if (loading) {
     return (
       <div
-        style={{ backgroundColor: bgMain }}
+        style={{
+          backgroundColor: bgMain,
+          fontFamily: "'Poppins', sans-serif",
+        }}
         className="min-h-screen flex items-center justify-center"
       >
-        <div className="flex flex-col items-center gap-4">
-          <Loader2
-            className="w-10 h-10 animate-spin"
-            style={{ color: primaryDark }}
-          />
-
-          <p
-            className="font-medium"
-            style={{ color: primaryDark }}
+        <div className="flex flex-col items-center gap-5">
+          <div
+            className="p-5 rounded-3xl shadow-2xl"
+            style={{
+              background: `linear-gradient(135deg, ${primaryDark} 0%, #3D5A99 100%)`,
+            }}
           >
-            Memuat pertanyaan...
-          </p>
+            <Loader2 className="w-10 h-10 animate-spin text-white" />
+          </div>
+
+          <div className="text-center">
+            <p
+              className="font-bold text-lg"
+              style={{ color: primaryDark }}
+            >
+              Memuat Sistem Pakar...
+            </p>
+
+            <p className="text-gray-500 text-sm mt-1">
+              Mohon tunggu sebentar
+            </p>
+          </div>
         </div>
       </div>
     );
@@ -151,40 +167,100 @@ export default function App() {
           backgroundColor: bgMain,
           fontFamily: "'Poppins', sans-serif",
         }}
-        className="min-h-screen flex items-center justify-center p-6"
+        className="min-h-screen flex items-center justify-center p-6 overflow-hidden relative"
       >
         <link
           href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
           rel="stylesheet"
         />
 
-        <div className="max-w-xl w-full text-center space-y-6 animate-in fade-in zoom-in duration-500">
+        {/* BACKGROUND BLUR */}
+        <div className="absolute top-0 right-0 w-72 h-72 bg-[#263B6A]/10 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 left-0 w-72 h-72 bg-[#263B6A]/10 rounded-full blur-3xl"></div>
+
+        <div className="max-w-xl w-full text-center space-y-8 relative z-10 animate-in fade-in zoom-in duration-700">
+          {/* ICON */}
           <div
-            className="inline-flex p-4 rounded-3xl shadow-xl"
+            className="inline-flex p-5 rounded-[2rem] shadow-2xl"
             style={{
               background: `linear-gradient(135deg, ${primaryDark} 0%, #3D5A99 100%)`,
             }}
           >
-            <Activity className="w-10 h-10 text-white" />
+            <Activity className="w-12 h-12 text-white" />
           </div>
 
-          <div className="space-y-3">
+          {/* TITLE */}
+          <div className="space-y-4">
+            <div className="flex justify-center gap-2 text-xs text-gray-500 font-medium">
+              <span>Forward Chaining</span>
+              <span>•</span>
+              <span>Certainty Factor</span>
+            </div>
+
             <h1
               style={{ color: primaryDark }}
-              className="text-3xl md:text-4xl font-bold tracking-tight"
+              className="text-4xl md:text-5xl font-bold tracking-tight leading-tight"
             >
-              Sistem Pakar Deteksi Dini Appendiks
+              Sistem Pakar
+              <br />
+              Deteksi Dini Appendiks
             </h1>
 
-            <p className="text-base text-gray-500 font-medium max-w-md mx-auto leading-relaxed">
-              Deteksi gejala radang usus buntu dengan cepat dan
-              akurat sesuai standar pakar medis.
+            <p className="text-gray-500 text-base leading-relaxed max-w-md mx-auto">
+              Analisis gejala radang usus buntu secara cepat,
+              modern, dan interaktif berbasis metode sistem pakar.
             </p>
           </div>
 
+          {/* FEATURE BOX */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="bg-white rounded-2xl p-4 shadow-lg border border-white/60">
+              <ShieldCheck
+                className="w-6 h-6 mx-auto mb-2"
+                style={{ color: primaryDark }}
+              />
+
+              <p
+                className="text-sm font-semibold"
+                style={{ color: primaryDark }}
+              >
+                Akurat
+              </p>
+            </div>
+
+            <div className="bg-white rounded-2xl p-4 shadow-lg border border-white/60">
+              <Sparkles
+                className="w-6 h-6 mx-auto mb-2"
+                style={{ color: primaryDark }}
+              />
+
+              <p
+                className="text-sm font-semibold"
+                style={{ color: primaryDark }}
+              >
+                Modern
+              </p>
+            </div>
+
+            <div className="bg-white rounded-2xl p-4 shadow-lg border border-white/60">
+              <Stethoscope
+                className="w-6 h-6 mx-auto mb-2"
+                style={{ color: primaryDark }}
+              />
+
+              <p
+                className="text-sm font-semibold"
+                style={{ color: primaryDark }}
+              >
+                Medis
+              </p>
+            </div>
+          </div>
+
+          {/* BUTTON */}
           <button
             onClick={() => setShowIntro(false)}
-            className="group px-8 py-4 rounded-2xl text-white font-semibold text-lg shadow-xl hover:shadow-2xl transition-all flex items-center gap-2 mx-auto hover:scale-[1.03] active:scale-[0.98]"
+            className="group px-9 py-4 rounded-2xl text-white font-semibold text-lg shadow-2xl hover:shadow-[0_15px_40px_rgba(38,59,106,0.4)] transition-all flex items-center gap-2 mx-auto hover:scale-[1.04] active:scale-[0.98]"
             style={{
               background: `linear-gradient(135deg, ${primaryDark} 0%, #3D5A99 100%)`,
             }}
@@ -204,7 +280,7 @@ export default function App() {
         backgroundColor: bgMain,
         fontFamily: "'Poppins', sans-serif",
       }}
-      className="min-h-screen pb-12"
+      className="min-h-screen pb-16"
     >
       <link
         href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
@@ -213,78 +289,91 @@ export default function App() {
 
       {/* HEADER */}
       <div
+        className="w-full pt-8 pb-14 px-6 rounded-b-[2.5rem] shadow-2xl relative overflow-hidden"
         style={{
           background: `linear-gradient(135deg, ${primaryDark} 0%, #3D5A99 100%)`,
         }}
-        className="w-full pt-8 pb-10 px-6 rounded-b-[2rem] shadow-xl relative"
       >
-        <div className="max-w-3xl mx-auto">
-          <div className="flex items-center gap-4 mb-5">
-            <div className="bg-white/10 p-3 rounded-2xl border border-white/20 backdrop-blur-sm">
-              <Stethoscope className="text-white w-6 h-6" />
+        {/* DECORATION */}
+        <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 left-0 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
+
+        <div className="max-w-3xl mx-auto relative z-10">
+          <div className="flex items-center gap-4 mb-6">
+            <div className="bg-white/10 p-4 rounded-3xl border border-white/20 backdrop-blur-md">
+              <Stethoscope className="text-white w-7 h-7" />
             </div>
 
             <div>
-              <h1 className="text-xl md:text-2xl font-bold text-white leading-none">
+              <h1 className="text-2xl md:text-3xl font-bold text-white leading-none">
                 Sistem Pakar Apendiks
               </h1>
 
-              <p className="text-white/70 text-[10px] md:text-xs font-medium mt-1 uppercase tracking-wider">
-                Metode Forward Reasoning — Kelompok 6 Unsri
+              <p className="text-white/70 text-xs md:text-sm font-medium mt-2 uppercase tracking-wider">
+                Forward Reasoning • Certainty Factor • Kelompok 6
               </p>
             </div>
           </div>
 
-          <div className="bg-white/10 border border-white/10 backdrop-blur-md rounded-2xl p-4">
-            <p className="text-white/90 text-xs md:text-sm leading-relaxed">
-              Sistem ini memberikan{" "}
-              <span className="font-semibold">
+          {/* INFO CARD */}
+          <div className="bg-white/10 border border-white/10 backdrop-blur-md rounded-3xl p-5 shadow-xl">
+            <p className="text-white/90 text-sm leading-relaxed">
+              Sistem ini membantu memberikan{" "}
+              <span className="font-bold text-white">
                 indikasi awal
               </span>{" "}
-              gejala dan tidak menggantikan diagnosis dokter
-              profesional.
+              berdasarkan gejala yang dipilih pengguna dan tidak
+              menggantikan diagnosis dokter profesional.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-5 -mt-4 relative z-10">
+      {/* CONTENT */}
+      <div className="max-w-2xl mx-auto px-5 -mt-6 relative z-20">
         {/* PROGRESS */}
-        <div className="bg-white p-4 rounded-2xl shadow-lg border border-gray-100 mb-6 flex items-center justify-between">
-          <span
-            className="text-[10px] font-bold uppercase tracking-widest ml-1"
-            style={{ color: primaryDark }}
-          >
-            Progres: {progressPercent}%
-          </span>
+        <div className="bg-white p-5 rounded-3xl shadow-xl border border-white/80 mb-7">
+          <div className="flex items-center justify-between mb-3">
+            <span
+              className="text-xs font-bold uppercase tracking-widest"
+              style={{ color: primaryDark }}
+            >
+              Progress Pemeriksaan
+            </span>
 
-          <div className="flex-1 mx-4 h-2 bg-gray-100 rounded-full overflow-hidden">
+            <span
+              className="text-xs font-bold"
+              style={{ color: primaryDark }}
+            >
+              {answeredCount}/{questions.length}
+            </span>
+          </div>
+
+          <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
             <div
-              className="h-full transition-all duration-700 ease-out rounded-full"
+              className="h-full rounded-full transition-all duration-700"
               style={{
                 width: `${progressPercent}%`,
-                background: primaryDark,
+                background: `linear-gradient(90deg, ${primaryDark} 0%, #4F6FB3 100%)`,
+                boxShadow: "0 0 12px rgba(38,59,106,0.4)",
               }}
             />
           </div>
 
-          <span
-            className="text-[10px] font-bold mr-1"
-            style={{ color: primaryDark }}
-          >
-            {answeredCount}/{questions.length}
-          </span>
+          <p className="text-xs text-gray-500 mt-3">
+            {progressPercent}% pertanyaan telah dijawab
+          </p>
         </div>
 
         {/* ERROR */}
         {error && (
-          <div className="mb-4 bg-red-50 border border-red-100 text-red-600 p-4 rounded-2xl text-sm font-medium">
+          <div className="mb-5 bg-red-50 border border-red-100 text-red-600 p-5 rounded-3xl text-sm font-medium shadow-md">
             {error}
           </div>
         )}
 
         {/* FORM */}
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {questions.map((q) => {
             const currentAnswer = answers[q.id] || {};
             const isAnswered = !!currentAnswer.value;
@@ -292,28 +381,30 @@ export default function App() {
             return (
               <div
                 key={q.id}
-                className={`bg-white rounded-2xl p-5 shadow-md border transition-all duration-300 hover:shadow-lg ${
+                className={`bg-white rounded-3xl p-6 shadow-lg border transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 ${
                   isAnswered
                     ? "border-[#263B6A]/30"
-                    : "border-gray-100"
+                    : "border-white/80"
                 }`}
               >
-                <div className="flex gap-3 mb-4 items-start">
+                {/* QUESTION */}
+                <div className="flex gap-3 mb-5 items-start">
                   {isAnswered && (
-                    <div className="mt-1 bg-green-500 rounded-full p-0.5 text-white flex-shrink-0">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    <div className="mt-1 bg-green-500 rounded-full p-1 text-white flex-shrink-0 shadow-md">
+                      <CheckCircle2 className="w-4 h-4" />
                     </div>
                   )}
 
                   <h3
-                    className="font-semibold text-base leading-tight"
+                    className="font-semibold text-lg leading-snug"
                     style={{ color: primaryDark }}
                   >
                     {q.label}
                   </h3>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {/* OPTIONS */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {q.options.map((opt) => {
                     const isSelected =
                       currentAnswer.value === opt.value;
@@ -321,10 +412,10 @@ export default function App() {
                     return (
                       <label
                         key={opt.value}
-                        className={`flex items-center p-3 rounded-xl cursor-pointer border transition-all ${
+                        className={`flex items-center p-4 rounded-2xl cursor-pointer border transition-all duration-300 ${
                           isSelected
-                            ? "border-[#263B6A] bg-[#FFFAF0]"
-                            : "border-gray-100 bg-gray-50/40 hover:border-gray-200"
+                            ? "border-[#263B6A] bg-[#FFFAF0] shadow-md scale-[1.01]"
+                            : "border-gray-100 bg-white hover:border-gray-200 hover:shadow-md"
                         }`}
                       >
                         <input
@@ -340,14 +431,14 @@ export default function App() {
                         />
 
                         <div
-                          className={`w-4 h-4 rounded-full border mr-3 flex items-center justify-center ${
+                          className={`w-5 h-5 rounded-full border mr-4 flex items-center justify-center transition-all ${
                             isSelected
                               ? "bg-[#263B6A] border-[#263B6A]"
                               : "border-gray-300 bg-white"
                           }`}
                         >
                           {isSelected && (
-                            <div className="w-1.5 h-1.5 bg-white rounded-full" />
+                            <div className="w-2 h-2 bg-white rounded-full" />
                           )}
                         </div>
 
@@ -365,10 +456,11 @@ export default function App() {
                   })}
                 </div>
 
+                {/* CF */}
                 {isAnswered && (
-                  <div className="mt-4 pt-3 border-t border-dashed border-gray-100 flex items-center justify-between gap-3">
+                  <div className="mt-5 pt-4 border-t border-dashed border-gray-200 flex items-center justify-between gap-3">
                     <span
-                      className="text-[9px] font-bold uppercase tracking-widest"
+                      className="text-[10px] font-bold uppercase tracking-widest"
                       style={{ color: primaryDark }}
                     >
                       Tingkat Keyakinan
@@ -379,7 +471,7 @@ export default function App() {
                       onChange={(e) =>
                         handleCfChange(q.id, e.target.value)
                       }
-                      className="text-[11px] px-3 py-2 border border-gray-200 rounded-xl bg-gray-50 font-semibold text-gray-700 focus:outline-none"
+                      className="text-xs px-4 py-2 border border-gray-200 rounded-2xl bg-gray-50 font-semibold text-gray-700 focus:outline-none shadow-sm"
                     >
                       {cfScale.map((scale) => (
                         <option
@@ -396,26 +488,28 @@ export default function App() {
             );
           })}
 
-          {/* BUTTON SUBMIT */}
+          {/* SUBMIT BUTTON */}
           <button
             type="submit"
             disabled={submitting || answeredCount === 0}
-            className="w-full py-4 rounded-2xl text-white font-bold text-sm shadow-xl transition-all flex items-center justify-center gap-2 mt-4 hover:scale-[1.01] active:scale-[0.98]"
+            className="w-full py-5 rounded-3xl text-white font-bold text-base shadow-2xl transition-all flex items-center justify-center gap-3 mt-6 hover:scale-[1.02] active:scale-[0.98]"
             style={{
               background:
                 submitting || answeredCount === 0
-                  ? "#cbd5e1"
+                  ? "#CBD5E1"
                   : `linear-gradient(135deg, ${primaryDark} 0%, #3D5A99 100%)`,
             }}
           >
             {submitting ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
+              <>
+                <Loader2 className="w-5 h-5 animate-spin" />
+                Menganalisis...
+              </>
             ) : (
-              "Analisis Sekarang"
-            )}
-
-            {!submitting && (
-              <ChevronRight className="w-4 h-4" />
+              <>
+                Analisis Sekarang
+                <ChevronRight className="w-5 h-5" />
+              </>
             )}
           </button>
         </form>
@@ -424,63 +518,67 @@ export default function App() {
         {result && (
           <div
             id="result-section"
-            className="mt-10 bg-white border border-[#263B6A]/10 rounded-3xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom-8"
+            className="mt-12 bg-white border border-white/80 rounded-[2rem] shadow-2xl overflow-hidden animate-in slide-in-from-bottom-8 duration-700"
           >
+            {/* RESULT HEADER */}
             <div
-              className="p-5 text-white text-center"
+              className="p-6 text-white relative overflow-hidden"
               style={{
                 background: `linear-gradient(135deg, ${primaryDark} 0%, #3D5A99 100%)`,
               }}
             >
-              <h2 className="text-lg font-bold uppercase tracking-wide">
-                Hasil Diagnosis
-              </h2>
+              <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl"></div>
+
+              <div className="relative z-10 flex items-center gap-4">
+                <div className="bg-white/10 p-4 rounded-3xl backdrop-blur-md">
+                  <Stethoscope className="w-8 h-8 text-white" />
+                </div>
+
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-white/70">
+                    Diagnosa Utama
+                  </p>
+
+                  <h2 className="text-2xl font-bold mt-1">
+                    {result.result.diagnosa ||
+                      "Gejala Tidak Spesifik"}
+                  </h2>
+                </div>
+              </div>
             </div>
 
-            <div className="p-6">
-              <div
-                className="p-5 rounded-2xl border mb-5"
-                style={{
-                  backgroundColor: bgMain,
-                  borderColor: "#E5E7EB",
-                }}
-              >
-                <span
-                  className="text-[9px] font-bold uppercase mb-1 block"
-                  style={{ color: primaryDark }}
-                >
-                  Diagnosa
-                </span>
+            {/* RESULT CONTENT */}
+            <div className="p-7">
+              {/* STATUS */}
+              <div className="flex items-start gap-4 bg-[#FFFAF0] border border-[#263B6A]/10 rounded-3xl p-5 mb-6">
+                <div className="bg-[#263B6A] text-white p-3 rounded-2xl shadow-lg">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
 
-                <p
-                  className="font-bold text-lg"
-                  style={{ color: primaryDark }}
-                >
-                  {result.result.diagnosa ||
-                    "Gejala Tidak Spesifik"}
+                <div>
+                  <h3
+                    className="font-bold text-base mb-2"
+                    style={{ color: primaryDark }}
+                  >
+                    Penjelasan & Rekomendasi
+                  </h3>
+
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    {result.result.explanation}
+                  </p>
+                </div>
+              </div>
+
+              {/* RECOMMENDATION BOX */}
+              <div className="bg-blue-50 border border-blue-100 rounded-3xl p-5">
+                <p className="text-sm text-blue-900 leading-relaxed">
+                  Jika gejala semakin berat atau berlangsung terus
+                  menerus, segera lakukan pemeriksaan langsung ke
+                  dokter atau fasilitas kesehatan terdekat.
                 </p>
               </div>
 
-              <div className="space-y-2">
-                <h3
-                  className="font-bold text-xs"
-                  style={{ color: primaryDark }}
-                >
-                  Penjelasan & Rekomendasi:
-                </h3>
-
-                <p
-                  className="text-sm leading-relaxed p-4 rounded-2xl italic"
-                  style={{
-                    backgroundColor: "#FFFAF0",
-                    color: "#4B5563",
-                  }}
-                >
-                  "{result.result.explanation}"
-                </p>
-              </div>
-
-              {/* BUTTON RESET */}
+              {/* RESET BUTTON */}
               <button
                 onClick={() => {
                   setShowIntro(true);
@@ -488,12 +586,12 @@ export default function App() {
                   setResult(null);
                   window.scrollTo(0, 0);
                 }}
-                className="w-full mt-6 py-3 rounded-2xl text-white font-semibold shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
+                className="w-full mt-7 py-4 rounded-3xl text-white font-semibold shadow-2xl transition-all hover:scale-[1.03] active:scale-[0.98]"
                 style={{
                   background: `linear-gradient(135deg, ${primaryDark} 0%, #3D5A99 100%)`,
                 }}
               >
-                Mulai Ulang
+                Mulai Ulang Pemeriksaan
               </button>
             </div>
           </div>
