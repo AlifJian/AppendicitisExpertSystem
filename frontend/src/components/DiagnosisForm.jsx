@@ -1,18 +1,27 @@
 import React, { useState, useEffect } from "react";
+import {
+  ChevronRight,
+  CheckCircle2,
+  Loader2,
+  Stethoscope,
+  ArrowRight,
+  Activity,
+} from "lucide-react";
 
-export default function DiagnosisForm() {
+export default function App() {
+  const [showIntro, setShowIntro] = useState(true);
   const [questions, setQuestions] = useState([]);
   const [cfScale, setCfScale] = useState([]);
-  const [cfDescription, setCfDescription] = useState("");
-
-  // Format state: { "question_id": { value: "...", cf_user: 1.0 } }
   const [answers, setAnswers] = useState({});
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
 
-  // Fetch Questions
+  // WARNA UTAMA
+  const bgMain = "#FFFAF0";
+  const primaryDark = "#263B6A";
+
   useEffect(() => {
     const fetchQuestions = async () => {
       try {
@@ -20,10 +29,8 @@ export default function DiagnosisForm() {
         const data = await res.json();
 
         if (data.success) {
-          console.log(data);
           setQuestions(data.questions);
           setCfScale(data.cf_info.scale);
-          setCfDescription(data.cf_info.description);
         } else {
           setError("Gagal memuat pertanyaan.");
         }
@@ -37,57 +44,41 @@ export default function DiagnosisForm() {
     fetchQuestions();
   }, []);
 
-  // Handler untuk perubahan pilihan jawaban
-  // Handler untuk perubahan pilihan jawaban
   const handleOptionChange = (questionId, value) => {
     setAnswers((prev) => ({
       ...prev,
       [questionId]: {
-        ...prev[questionId],
+        ...prev,
         value: value,
-        // Gunakan ?? (nullish coalescing) dan biarkan sebagai string "1.0"
         cf_user: prev[questionId]?.cf_user ?? "1.0",
       },
     }));
   };
 
-  // Handler untuk perubahan nilai Certainty Factor (CF)
   const handleCfChange = (questionId, cfValue) => {
     setAnswers((prev) => ({
       ...prev,
       [questionId]: {
         ...prev[questionId],
-        cf_user: cfValue, // Jangan pakai parseFloat di sini, biarkan string ("0.0", "1.0")
+        cf_user: cfValue,
       },
     }));
   };
 
-  // Logika untuk menentukan apakah pertanyaan harus ditampilkan berdasarkan dependsOn
-  const isVisible = (question) => {
-    if (!question.dependsOn) return true;
-
-    // Cek semua kondisi dependsOn
-    return Object.entries(question.dependsOn).every(([depId, depValue]) => {
-      return answers[depId]?.value === depValue;
-    });
-  };
-
-  // Handler Submit
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     setSubmitting(true);
     setError(null);
     setResult(null);
 
-    // Filter answers: hanya kirim jawaban dari pertanyaan yang 'visible' (tampil di UI)
-    // Ini mencegah pengiriman data sampah/lama jika user mengubah jawaban parent-nya
-    // Filter answers dan ubah cf_user menjadi angka untuk backend
     const facts = {};
+
     questions.forEach((q) => {
       if (answers[q.id]?.value) {
         facts[q.id] = {
           value: answers[q.id].value,
-          cf_user: parseFloat(answers[q.id].cf_user), // Ubah ke angka (0.0, 1.0) DI SINI
+          cf_user: parseFloat(answers[q.id].cf_user),
         };
       }
     });
@@ -103,12 +94,17 @@ export default function DiagnosisForm() {
 
       const data = await res.json();
 
-      // Handle jika backend menolak karena field wajib tidak ditemukan
       if (!res.ok) {
-        throw new Error(data.message || JSON.stringify(data));
+        throw new Error(data.message || "Terjadi kesalahan.");
       }
 
       setResult(data);
+
+      setTimeout(() => {
+        document
+          .getElementById("result-section")
+          ?.scrollIntoView({ behavior: "smooth" });
+      }, 100);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -116,116 +112,393 @@ export default function DiagnosisForm() {
     }
   };
 
-  if (loading)
-    return <div className="p-4 text-center">Memuat pertanyaan...</div>;
+  const answeredCount = questions.filter(
+    (q) => answers[q.id]?.value
+  ).length;
+
+  const progressPercent =
+    Math.round((answeredCount / questions.length) * 100) || 0;
+
+  // LOADING
+  if (loading) {
+    return (
+      <div
+        style={{ backgroundColor: bgMain }}
+        className="min-h-screen flex items-center justify-center"
+      >
+        <div className="flex flex-col items-center gap-4">
+          <Loader2
+            className="w-10 h-10 animate-spin"
+            style={{ color: primaryDark }}
+          />
+
+          <p
+            className="font-medium"
+            style={{ color: primaryDark }}
+          >
+            Memuat pertanyaan...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // INTRO PAGE
+  if (showIntro) {
+    return (
+      <div
+        style={{
+          backgroundColor: bgMain,
+          fontFamily: "'Poppins', sans-serif",
+        }}
+        className="min-h-screen flex items-center justify-center p-6"
+      >
+        <link
+          href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+          rel="stylesheet"
+        />
+
+        <div className="max-w-xl w-full text-center space-y-6 animate-in fade-in zoom-in duration-500">
+          <div
+            className="inline-flex p-4 rounded-3xl shadow-xl"
+            style={{
+              background: `linear-gradient(135deg, ${primaryDark} 0%, #3D5A99 100%)`,
+            }}
+          >
+            <Activity className="w-10 h-10 text-white" />
+          </div>
+
+          <div className="space-y-3">
+            <h1
+              style={{ color: primaryDark }}
+              className="text-3xl md:text-4xl font-bold tracking-tight"
+            >
+              Sistem Pakar Deteksi Dini Appendiks
+            </h1>
+
+            <p className="text-base text-gray-500 font-medium max-w-md mx-auto leading-relaxed">
+              Deteksi gejala radang usus buntu dengan cepat dan
+              akurat sesuai standar pakar medis.
+            </p>
+          </div>
+
+          <button
+            onClick={() => setShowIntro(false)}
+            className="group px-8 py-4 rounded-2xl text-white font-semibold text-lg shadow-xl hover:shadow-2xl transition-all flex items-center gap-2 mx-auto hover:scale-[1.03] active:scale-[0.98]"
+            style={{
+              background: `linear-gradient(135deg, ${primaryDark} 0%, #3D5A99 100%)`,
+            }}
+          >
+            Mulai Sekarang
+
+            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-3xl mx-auto p-6 bg-white rounded-lg shadow-md mt-10">
-      <h1 className="text-2xl font-bold mb-4 border-b pb-2">
-        Sistem Diagnosis
-      </h1>
+    <div
+      style={{
+        backgroundColor: bgMain,
+        fontFamily: "'Poppins', sans-serif",
+      }}
+      className="min-h-screen pb-12"
+    >
+      <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+        rel="stylesheet"
+      />
 
-      {cfDescription && (
-        <div className="bg-blue-50 p-4 rounded text-blue-800 mb-6 text-sm">
-          <strong>Informasi:</strong> {cfDescription}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {questions.map((q) => {
-          //   if (!isVisible(q)) return null;
-
-          const currentAnswer = answers[q.id] || {};
-
-          return (
-            <div
-              key={q.id}
-              className="p-4 border border-gray-200 rounded-lg bg-gray-50"
-            >
-              <p className="font-semibold text-gray-800 mb-3">{q.label}</p>
-
-              <div className="space-y-2 mb-4">
-                {q.options.map((opt) => (
-                  <label
-                    key={opt.value}
-                    className="flex items-center space-x-3 cursor-pointer"
-                  >
-                    <input
-                      type="radio"
-                      name={`question_${q.id}`}
-                      value={opt.value}
-                      checked={currentAnswer.value === opt.value}
-                      onChange={() => handleOptionChange(q.id, opt.value)}
-                      className="form-radio h-4 w-4 text-blue-600"
-                      required
-                    />
-                    <span className="text-gray-700">{opt.label}</span>
-                  </label>
-                ))}
-              </div>
-
-              {/* Tampilkan Pilihan CF hanya jika pengguna sudah memilih jawaban */}
-              {/* Tampilkan Pilihan CF hanya jika pengguna sudah memilih jawaban */}
-              {currentAnswer.value && (
-                <div className="mt-3 pt-3 border-t border-gray-200 flex items-center gap-3">
-                  <label className="text-sm text-gray-600 font-medium">
-                    Seberapa yakin Anda?
-                  </label>
-                  <select
-                    value={currentAnswer.cf_user ?? "1.0"} // Ganti || menjadi ??
-                    onChange={(e) => handleCfChange(q.id, e.target.value)}
-                    className="border border-gray-300 rounded p-1 text-sm bg-white focus:ring-blue-500 focus:border-blue-500"
-                  >
-                    {cfScale.map((scale) => (
-                      <option key={scale.range} value={scale.range}>
-                        {scale.meaning} ({scale.range})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
+      {/* HEADER */}
+      <div
+        style={{
+          background: `linear-gradient(135deg, ${primaryDark} 0%, #3D5A99 100%)`,
+        }}
+        className="w-full pt-8 pb-10 px-6 rounded-b-[2rem] shadow-xl relative"
+      >
+        <div className="max-w-3xl mx-auto">
+          <div className="flex items-center gap-4 mb-5">
+            <div className="bg-white/10 p-3 rounded-2xl border border-white/20 backdrop-blur-sm">
+              <Stethoscope className="text-white w-6 h-6" />
             </div>
-          );
-        })}
 
+            <div>
+              <h1 className="text-xl md:text-2xl font-bold text-white leading-none">
+                Sistem Pakar Apendiks
+              </h1>
+
+              <p className="text-white/70 text-[10px] md:text-xs font-medium mt-1 uppercase tracking-wider">
+                Metode Forward Reasoning — Kelompok 6 Unsri
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-white/10 border border-white/10 backdrop-blur-md rounded-2xl p-4">
+            <p className="text-white/90 text-xs md:text-sm leading-relaxed">
+              Sistem ini memberikan{" "}
+              <span className="font-semibold">
+                indikasi awal
+              </span>{" "}
+              gejala dan tidak menggantikan diagnosis dokter
+              profesional.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-2xl mx-auto px-5 -mt-4 relative z-10">
+        {/* PROGRESS */}
+        <div className="bg-white p-4 rounded-2xl shadow-lg border border-gray-100 mb-6 flex items-center justify-between">
+          <span
+            className="text-[10px] font-bold uppercase tracking-widest ml-1"
+            style={{ color: primaryDark }}
+          >
+            Progres: {progressPercent}%
+          </span>
+
+          <div className="flex-1 mx-4 h-2 bg-gray-100 rounded-full overflow-hidden">
+            <div
+              className="h-full transition-all duration-700 ease-out rounded-full"
+              style={{
+                width: `${progressPercent}%`,
+                background: primaryDark,
+              }}
+            />
+          </div>
+
+          <span
+            className="text-[10px] font-bold mr-1"
+            style={{ color: primaryDark }}
+          >
+            {answeredCount}/{questions.length}
+          </span>
+        </div>
+
+        {/* ERROR */}
         {error && (
-          <div className="p-4 bg-red-100 text-red-700 rounded-md">
-            <strong>Terjadi Kesalahan:</strong> <br />
-            <span className="whitespace-pre-wrap">{error}</span>
+          <div className="mb-4 bg-red-50 border border-red-100 text-red-600 p-4 rounded-2xl text-sm font-medium">
+            {error}
           </div>
         )}
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className={`w-full py-2 px-4 rounded text-white font-semibold transition-colors ${
-            submitting
-              ? "bg-gray-400 cursor-not-allowed"
-              : "bg-blue-600 hover:bg-blue-700"
-          }`}
-        >
-          {submitting ? "Menganalisis..." : "Kirim Diagnosis"}
-        </button>
-      </form>
+        {/* FORM */}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {questions.map((q) => {
+            const currentAnswer = answers[q.id] || {};
+            const isAnswered = !!currentAnswer.value;
 
-      {/* Tampilkan Hasil Response API */}
-      {result && (
-        <div className="mt-8 p-6 bg-green-50 border border-green-200 rounded-lg">
-          <h2 className="text-xl font-bold text-green-800 mb-2">
-            Hasil Diagnosis
-          </h2>
-          <pre className="text-sm bg-white p-4 rounded overflow-auto border border-green-100">
-            {!result.result.diagnosa ? "Skor CF Terlalu Rendah" : result.result.diagnosa} 
-            <br></br>Skor: {result.result.cf_diagnosa} ({result.result.cf_label})
-          </pre>
-          <h2 className="text-xl font-bold text-green-800 mb-2">
-            Penjelasan
-          </h2>
-          <pre className="text-sm bg-white p-4 rounded overflow-auto border border-green-100">
-            {result.result.explanation}
-          </pre>
-        </div>
-      )}
+            return (
+              <div
+                key={q.id}
+                className={`bg-white rounded-2xl p-5 shadow-md border transition-all duration-300 hover:shadow-lg ${
+                  isAnswered
+                    ? "border-[#263B6A]/30"
+                    : "border-gray-100"
+                }`}
+              >
+                <div className="flex gap-3 mb-4 items-start">
+                  {isAnswered && (
+                    <div className="mt-1 bg-green-500 rounded-full p-0.5 text-white flex-shrink-0">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    </div>
+                  )}
+
+                  <h3
+                    className="font-semibold text-base leading-tight"
+                    style={{ color: primaryDark }}
+                  >
+                    {q.label}
+                  </h3>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {q.options.map((opt) => {
+                    const isSelected =
+                      currentAnswer.value === opt.value;
+
+                    return (
+                      <label
+                        key={opt.value}
+                        className={`flex items-center p-3 rounded-xl cursor-pointer border transition-all ${
+                          isSelected
+                            ? "border-[#263B6A] bg-[#FFFAF0]"
+                            : "border-gray-100 bg-gray-50/40 hover:border-gray-200"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name={`question_${q.id}`}
+                          value={opt.value}
+                          checked={isSelected}
+                          onChange={() =>
+                            handleOptionChange(q.id, opt.value)
+                          }
+                          className="sr-only"
+                          required
+                        />
+
+                        <div
+                          className={`w-4 h-4 rounded-full border mr-3 flex items-center justify-center ${
+                            isSelected
+                              ? "bg-[#263B6A] border-[#263B6A]"
+                              : "border-gray-300 bg-white"
+                          }`}
+                        >
+                          {isSelected && (
+                            <div className="w-1.5 h-1.5 bg-white rounded-full" />
+                          )}
+                        </div>
+
+                        <span
+                          className={`text-sm font-medium ${
+                            isSelected
+                              ? "text-[#263B6A]"
+                              : "text-gray-600"
+                          }`}
+                        >
+                          {opt.label}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+
+                {isAnswered && (
+                  <div className="mt-4 pt-3 border-t border-dashed border-gray-100 flex items-center justify-between gap-3">
+                    <span
+                      className="text-[9px] font-bold uppercase tracking-widest"
+                      style={{ color: primaryDark }}
+                    >
+                      Tingkat Keyakinan
+                    </span>
+
+                    <select
+                      value={currentAnswer.cf_user ?? "1.0"}
+                      onChange={(e) =>
+                        handleCfChange(q.id, e.target.value)
+                      }
+                      className="text-[11px] px-3 py-2 border border-gray-200 rounded-xl bg-gray-50 font-semibold text-gray-700 focus:outline-none"
+                    >
+                      {cfScale.map((scale) => (
+                        <option
+                          key={scale.range}
+                          value={scale.range}
+                        >
+                          {scale.meaning}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          {/* BUTTON SUBMIT */}
+          <button
+            type="submit"
+            disabled={submitting || answeredCount === 0}
+            className="w-full py-4 rounded-2xl text-white font-bold text-sm shadow-xl transition-all flex items-center justify-center gap-2 mt-4 hover:scale-[1.01] active:scale-[0.98]"
+            style={{
+              background:
+                submitting || answeredCount === 0
+                  ? "#cbd5e1"
+                  : `linear-gradient(135deg, ${primaryDark} 0%, #3D5A99 100%)`,
+            }}
+          >
+            {submitting ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              "Analisis Sekarang"
+            )}
+
+            {!submitting && (
+              <ChevronRight className="w-4 h-4" />
+            )}
+          </button>
+        </form>
+
+        {/* RESULT */}
+        {result && (
+          <div
+            id="result-section"
+            className="mt-10 bg-white border border-[#263B6A]/10 rounded-3xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom-8"
+          >
+            <div
+              className="p-5 text-white text-center"
+              style={{
+                background: `linear-gradient(135deg, ${primaryDark} 0%, #3D5A99 100%)`,
+              }}
+            >
+              <h2 className="text-lg font-bold uppercase tracking-wide">
+                Hasil Diagnosis
+              </h2>
+            </div>
+
+            <div className="p-6">
+              <div
+                className="p-5 rounded-2xl border mb-5"
+                style={{
+                  backgroundColor: bgMain,
+                  borderColor: "#E5E7EB",
+                }}
+              >
+                <span
+                  className="text-[9px] font-bold uppercase mb-1 block"
+                  style={{ color: primaryDark }}
+                >
+                  Diagnosa
+                </span>
+
+                <p
+                  className="font-bold text-lg"
+                  style={{ color: primaryDark }}
+                >
+                  {result.result.diagnosa ||
+                    "Gejala Tidak Spesifik"}
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <h3
+                  className="font-bold text-xs"
+                  style={{ color: primaryDark }}
+                >
+                  Penjelasan & Rekomendasi:
+                </h3>
+
+                <p
+                  className="text-sm leading-relaxed p-4 rounded-2xl italic"
+                  style={{
+                    backgroundColor: "#FFFAF0",
+                    color: "#4B5563",
+                  }}
+                >
+                  "{result.result.explanation}"
+                </p>
+              </div>
+
+              {/* BUTTON RESET */}
+              <button
+                onClick={() => {
+                  setShowIntro(true);
+                  setAnswers({});
+                  setResult(null);
+                  window.scrollTo(0, 0);
+                }}
+                className="w-full mt-6 py-3 rounded-2xl text-white font-semibold shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
+                style={{
+                  background: `linear-gradient(135deg, ${primaryDark} 0%, #3D5A99 100%)`,
+                }}
+              >
+                Mulai Ulang
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

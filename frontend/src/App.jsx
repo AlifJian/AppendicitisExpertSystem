@@ -4,7 +4,7 @@ import DiagnosisForm from './components/DiagnosisForm';
 
 function App() {
   return (
-    <div className="min-h-screen py-10">
+    <div className="min-h-screen">
       <DiagnosisForm />
     </div>
   );
